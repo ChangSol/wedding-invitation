@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQuery } from "react-query";
+import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '../apis';
 
 export const CONGRATULATION_QUERY_KEY = 'congratulation';
@@ -39,21 +39,24 @@ export interface IFirebaseConfigCount {
 
 // 축하글 등록
 export const usePostCongratulationMutation = () => {
-  return useMutation((requestBody: ICongratulationCreate) => api.post(`/v1/congratulation`, requestBody));
+  return useMutation({
+    mutationFn: (requestBody: ICongratulationCreate) => api.post(`/v1/congratulation`, requestBody),
+  });
 };
 
 // 축하글 삭제
 export const useDeleteCongratulationMutation = () => {
-  return useMutation(({ id, password }: { id: number; password: string }) =>
-    api.post(`/v1/congratulation/${id}/del`, password)
-  );
+  return useMutation({
+    mutationFn: ({ id, password }: { id: number; password: string }) =>
+      api.post(`/v1/congratulation/${id}/del`, password),
+  });
 };
 
 // 축하글 연속조회
 export const useGetCongratulationsInfinityQuery = (params: Omit<ICongratulationParams, 'lastId'> | null) => {
-  return useInfiniteQuery(
-    [CONGRATULATION_QUERY_KEY, params],
-    ({ pageParam: lastId }) => {
+  return useInfiniteQuery({
+    queryKey: [CONGRATULATION_QUERY_KEY, params],
+    queryFn: ({ pageParam: lastId }) => {
       return api
         .get<ICongratulationData[]>(`/v1/congratulation/no-offset`, {
           params: {
@@ -63,11 +66,10 @@ export const useGetCongratulationsInfinityQuery = (params: Omit<ICongratulationP
         })
         .then(({ data: responseData }) => responseData);
     },
-    {
-      enabled: !!params,
-      getNextPageParam: (lastPage) => {
-        return lastPage[lastPage.length - 1]?.id;
-      },
-    }
-  );
+    initialPageParam: undefined as number | undefined,
+    enabled: !!params,
+    getNextPageParam: (lastPage) => {
+      return lastPage[lastPage.length - 1]?.id;
+    },
+  });
 };

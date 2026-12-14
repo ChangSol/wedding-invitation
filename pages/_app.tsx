@@ -7,7 +7,7 @@ import Sakura from '../lib/sakura';
 import { useEffect, useState } from 'react';
 import GlobalStyles from '../styles/GlobalStyles';
 import dotenv from 'dotenv';
-import { QueryClient, QueryClientProvider } from 'react-query';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { DefaultSeo } from 'next-seo';
 require('dotenv').config();
 
